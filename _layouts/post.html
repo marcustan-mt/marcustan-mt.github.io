@@ -5,9 +5,30 @@ layout: default
 {% assign mins = words | divided_by: 265.0 | ceil %}
 <main class="article-wrap">
   <nav class="article-nav">
-    <a href="{{ '/' | relative_url }}" class="article-home">{% include avatar.html size="sm" %}<span>{{ site.author.name }}</span></a>
-    {% include theme-toggle.html %}
+    <a href="{{ '/' | relative_url }}" class="btn btn-outline btn-sm article-home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Home</span>
+    </a>
+    <div class="article-nav-actions">
+      <div class="share">
+        <button type="button" class="icon-btn share-toggle" aria-label="Share this article" aria-haspopup="true" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>
+        </button>
+        <div class="share-menu" hidden>{% include share-links.html %}</div>
+      </div>
+      {% include theme-toggle.html %}
+    </div>
   </nav>
+  <script>
+    // Came from another page on this site: act like the browser's back button, keeping that page's scroll position
+    (function () {
+      const ref = document.referrer;
+      if (!ref || new URL(ref).origin !== location.origin || ref === location.href || history.length < 2) return;
+      const btn = document.querySelector('.article-home');
+      btn.querySelector('span').textContent = 'Back';
+      btn.addEventListener('click', (e) => { e.preventDefault(); history.back(); });
+    })();
+  </script>
   <article class="article">
     <header class="article-header">
       <h1 class="article-title">{{ page.title }}</h1>
@@ -36,6 +57,48 @@ layout: default
     {% endif %}
   </article>
 
+  <section class="share-row" aria-label="Share this article">
+    <span class="share-row-label">Share this article</span>
+    <div class="share-row-links">{% include share-links.html %}</div>
+  </section>
+
+  {% if site.giscus.category_id and site.giscus.category_id != "" %}
+  <section class="comments" id="comments">
+    <h2>Comments</h2>
+    <div class="giscus"></div>
+  </section>
+  <script>
+    // giscus has no "follow the page" theme, so pass the site's current theme and update it when the toggle is clicked
+    (function () {
+      const theme = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      Object.entries({
+        repo: '{{ site.giscus.repo }}',
+        repoId: '{{ site.giscus.repo_id }}',
+        category: '{{ site.giscus.category }}',
+        categoryId: '{{ site.giscus.category_id }}',
+        mapping: 'pathname',
+        strict: '1',
+        reactionsEnabled: '1',
+        emitMetadata: '0',
+        inputPosition: 'top',
+        theme: theme(),
+        lang: 'en',
+        loading: 'lazy',
+      }).forEach(([k, v]) => s.setAttribute('data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), v));
+      s.crossOrigin = 'anonymous';
+      s.async = true;
+      document.querySelector('.giscus').appendChild(s);
+
+      new MutationObserver(() => {
+        const frame = document.querySelector('iframe.giscus-frame');
+        if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    })();
+  </script>
+  {% endif %}
+
   <section class="written-by">
     {% include avatar.html size="lg" %}
     <h2>Written by {{ site.author.name }}</h2>
@@ -60,3 +123,36 @@ layout: default
   </section>
   <div class="article-footer">{% include footer.html %}</div>
 </main>
+<script>
+  // Share: phones get the native share sheet; elsewhere the top-bar button opens a small menu
+  (function () {
+    const toggle = document.querySelector('.share-toggle');
+    const menu = document.querySelector('.share-menu');
+    const close = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        navigator.share({ title: document.title, url: location.href.split('#')[0] }).catch(() => {});
+        return;
+      }
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    document.querySelectorAll('.share-copy').forEach((btn) => btn.addEventListener('click', async () => {
+      const label = btn.querySelector('span');
+      try { await navigator.clipboard.writeText(btn.dataset.url); label.textContent = 'Copied!'; }
+      catch { label.textContent = 'Copy failed'; }
+      setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+    }));
+  })();
+</script>
+{% if content contains '\(' or content contains '\[' %}
+<!-- Math from the original articles: kramdown emits \( \) and \[ \] which KaTeX renders -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.querySelector('.article-body'), { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });"></script>
+{% endif %}

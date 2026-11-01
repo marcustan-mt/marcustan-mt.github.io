@@ -35,24 +35,26 @@ author:
   name: Marcus Tan
   initials: MT
   avatar: /assets/img/avatar.jpg
-  tagline: Data generalist at heart. Writing about organizational AI transformations, hard engineering blockers, and code solutions.
+  tagline: Data generalist at heart. Writing about organizational AI transformations, engineering blockers and respective solutions that work.
   linkedin: https://sg.linkedin.com/in/marcus-tan-zh
   github: https://github.com/marcustan-mt
   email: marcustan94@hotmail.com
 
 # Topic order and labels used on Home, Writings, and the sidebar
 topics:
-  - key: Python
-    label: Exploratory Data Analysis — Python
-  - key: SQL
-    label: Exploratory Data Analysis — SQL
-  - key: Dashboarding
-    label: Dashboarding
-  - key: Machine Learning
-    label: Machine Learning Models
-  - key: LLMs
-    label: Large Language Models
-  - key: MLOps
-    label: ML Deployments & Operations
-  - key: Research
-    label: Research
+  - key: AI Transformation
+    label: AI & Organizational Transformation
+  - key: Blockers & Solutions
+    label: AI Adoption — Blockers & Solutions
+  - key: Data & Analytics
+    label: Data Engineering & Analytics
+  - key: Classical ML
+    label: Classical ML & Research
+
+# Comments via giscus (stored in this repo's GitHub Discussions).
+# The comment section only appears once category_id is filled in.
+giscus:
+  repo: marcustan-mt/marcustan-mt.github.io
+  repo_id: R_kgDOVanhew
+  category: Announcements
+  category_id: DIC_kwDOVanhe84DKImk

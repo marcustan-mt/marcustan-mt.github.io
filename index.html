@@ -17,11 +17,11 @@ title: About
 </div>
 
 <div class="about-meta">
-  <p class="muted">{{ site.writings.size }} writings across {{ site.topics.size }} topics</p>
+  {% assign topic_count = 0 %}
+  {% for topic in site.topics %}{% assign n = site.writings | where: "category", topic.key | size %}{% if n > 0 %}{% assign topic_count = topic_count | plus: 1 %}{% endif %}{% endfor %}
+  <p class="muted">{{ site.writings.size }} writings across {{ topic_count }} topics</p>
   <p class="about-connect">
     Connect with {{ site.author.name }}
-    <a href="{{ site.author.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="{{ site.author.github }}" target="_blank" rel="noopener">GitHub</a>
-    <a href="mailto:{{ site.author.email }}">Email</a>
+    {% include social-icons.html %}
   </p>
 </div>
